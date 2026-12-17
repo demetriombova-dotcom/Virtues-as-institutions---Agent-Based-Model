@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper and the software."
+title: "SurvivalGame: agent-based model for Virtues as Invisible Institutions for Economic Inclusiveness"
+type: software
+license: MIT
+authors:
+  - family-names: Bova
+    given-names: Demetrio Miloslavo
+    affiliation: "University of Warsaw, Faculty of Economic Sciences"
+  - family-names: Becchetti
+    given-names: Leonardo
+    affiliation: "University of Rome Tor Vergata, Department of Economics and Finance"
+preferred-citation:
+  type: article
+  title: "Virtues as Invisible Institutions for Economic Inclusiveness: An Agent-Based Model"
+  authors:
+    - family-names: Bova
+      given-names: Demetrio Miloslavo
+    - family-names: Becchetti
+      given-names: Leonardo
+  year: 2026

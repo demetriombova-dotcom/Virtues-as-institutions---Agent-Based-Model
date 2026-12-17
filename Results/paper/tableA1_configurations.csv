@@ -1,0 +1,85 @@
+seller;buyer;consumption;inclusion t25;inclusion t50;inclusion t100;inclusion t500;K t25;K t50
+Zero-markup;Parsimonious;Prudence;100.0 (0.0);98.8 (0.3);96.0 (0.5);89.6 (0.7);30.0;30.1
+Zero-markup;Merit-praemium;Prudence;99.4 (0.3);79.4 (1.2);60.0 (1.0);29.7 (1.1);30.0;32.8
+Zero-markup;Lowest-income;Prudence;99.8 (0.2);89.8 (0.9);72.2 (1.3);10.5 (0.8);30.0;30.1
+Zero-markup;Lowest-consumption;Prudence;99.8 (0.2);92.4 (0.7);82.9 (0.9);33.0 (1.5);30.0;30.0
+Zero-markup;Parsimonious;Temperance;100.0 (0.0);100.0 (0.0);100.0 (0.0);99.8 (0.1);30.0;30.0
+Zero-markup;Merit-praemium;Temperance;100.0 (0.0);100.0 (0.0);100.0 (0.0);100.0 (0.0);30.0;30.0
+Zero-markup;Lowest-income;Temperance;100.0 (0.0);99.9 (0.0);99.9 (0.0);99.9 (0.0);30.0;30.0
+Zero-markup;Lowest-consumption;Temperance;100.0 (0.0);100.0 (0.0);99.9 (0.0);99.9 (0.1);30.0;30.0
+Zero-markup;Parsimonious;Equality;99.7 (0.1);99.7 (0.1);99.8 (0.1);99.6 (0.1);30.0;30.0
+Zero-markup;Merit-praemium;Equality;99.6 (0.1);99.7 (0.1);99.7 (0.1);99.8 (0.1);30.0;30.0
+Zero-markup;Lowest-income;Equality;99.2 (0.3);98.9 (0.5);98.9 (0.5);99.0 (0.5);30.0;30.0
+Zero-markup;Lowest-consumption;Equality;99.4 (0.2);99.6 (0.2);99.6 (0.2);99.7 (0.2);30.0;30.0
+Zero-markup;Parsimonious;Merit-modus;99.3 (0.1);99.1 (0.2);99.0 (0.2);98.3 (0.2);30.0;30.0
+Zero-markup;Merit-praemium;Merit-modus;99.5 (0.1);99.1 (0.1);99.1 (0.1);99.0 (0.1);30.0;30.0
+Zero-markup;Lowest-income;Merit-modus;99.3 (0.1);99.0 (0.1);98.8 (0.2);98.4 (0.2);30.0;30.0
+Zero-markup;Lowest-consumption;Merit-modus;98.9 (0.1);98.5 (0.2);98.0 (0.2);98.2 (0.2);30.0;30.0
+Sell-seeker;Parsimonious;Prudence;91.2 (0.7);82.5 (0.8);70.0 (0.9);20.6 (1.1);31.0;32.3
+Sell-seeker;Merit-praemium;Prudence;67.2 (0.6);43.5 (0.5);22.6 (0.6);n.r.;35.3;39.9
+Sell-seeker;Lowest-income;Prudence;96.2 (0.6);92.6 (0.7);82.5 (0.8);n.r.;30.2;30.5
+Sell-seeker;Lowest-consumption;Prudence;94.6 (0.6);90.2 (1.0);82.5 (1.2);14.8 (1.1);30.3;30.5
+Sell-seeker;Parsimonious;Temperance;59.9 (0.7);47.6 (0.6);42.9 (0.6);42.2 (0.6);34.9;37.3
+Sell-seeker;Merit-praemium;Temperance;41.9 (0.5);31.9 (0.6);27.0 (0.6);25.7 (0.6);39.1;41.0
+Sell-seeker;Lowest-income;Temperance;78.8 (1.2);70.3 (1.2);58.6 (1.4);51.1 (1.8);29.6;28.9
+Sell-seeker;Lowest-consumption;Temperance;61.3 (0.8);40.7 (0.8);20.3 (0.7);n.r.;29.9;28.1
+Sell-seeker;Parsimonious;Equality;46.2 (0.5);31.3 (0.6);20.2 (0.3);n.r.;37.9;40.8
+Sell-seeker;Merit-praemium;Equality;28.8 (0.5);15.7 (0.4);7.8 (0.2);n.r.;41.8;44.6
+Sell-seeker;Lowest-income;Equality;73.6 (0.9);56.1 (1.0);33.3 (0.9);n.r.;30.8;29.5
+Sell-seeker;Lowest-consumption;Equality;47.8 (0.7);28.9 (0.5);13.9 (0.4);n.r.;33.1;33.2
+Sell-seeker;Parsimonious;Merit-modus;70.9 (0.9);54.4 (0.9);37.3 (0.8);9.3 (1.2);30.0;29.9
+Sell-seeker;Merit-praemium;Merit-modus;38.9 (0.5);19.1 (0.3);7.9 (0.2);n.r.;38.1;42.3
+Sell-seeker;Lowest-income;Merit-modus;76.9 (0.9);61.5 (0.9);42.2 (0.9);6.3 (1.1);28.7;27.0
+Sell-seeker;Lowest-consumption;Merit-modus;46.3 (0.5);18.7 (0.4);n.r.;n.r.;22.3;15.7
+Merit-vindication;Parsimonious;Prudence;76.5 (0.6);47.4 (0.6);20.8 (0.5);n.r.;28.5;26.0
+Merit-vindication;Merit-praemium;Prudence;62.8 (0.6);39.7 (0.7);19.3 (0.6);n.r.;36.0;40.3
+Merit-vindication;Lowest-income;Prudence;93.4 (0.6);80.9 (0.8);42.2 (1.0);n.r.;30.6;32.4
+Merit-vindication;Lowest-consumption;Prudence;89.1 (0.8);60.2 (1.0);8.7 (0.6);n.r.;30.8;33.7
+Merit-vindication;Parsimonious;Temperance;36.4 (0.7);8.7 (0.2);n.r.;n.r.;30.1;24.6
+Merit-vindication;Merit-praemium;Temperance;24.9 (0.3);7.7 (0.2);n.r.;n.r.;42.7;46.3
+Merit-vindication;Lowest-income;Temperance;60.3 (1.0);20.1 (0.4);n.r.;n.r.;33.7;35.9
+Merit-vindication;Lowest-consumption;Temperance;36.5 (0.5);8.9 (0.2);n.r.;n.r.;35.2;37.8
+Merit-vindication;Parsimonious;Equality;32.9 (0.5);13.9 (0.4);n.r.;n.r.;30.8;29.6
+Merit-vindication;Merit-praemium;Equality;22.5 (0.4);9.2 (0.2);n.r.;n.r.;43.6;46.3
+Merit-vindication;Lowest-income;Equality;49.6 (0.8);24.1 (0.6);n.r.;n.r.;36.6;40.3
+Merit-vindication;Lowest-consumption;Equality;27.7 (0.5);8.5 (0.3);n.r.;n.r.;38.0;41.9
+Merit-vindication;Parsimonious;Merit-modus;44.4 (0.5);19.9 (0.4);6.2 (0.3);n.r.;24.8;23.8
+Merit-vindication;Merit-praemium;Merit-modus;32.3 (0.4);13.4 (0.3);n.r.;n.r.;40.5;44.6
+Merit-vindication;Lowest-income;Merit-modus;73.2 (0.8);41.0 (0.7);9.1 (0.4);n.r.;30.9;34.8
+Merit-vindication;Lowest-consumption;Merit-modus;42.7 (0.6);15.1 (0.4);n.r.;n.r.;26.6;27.5
+Gain-seeker;Parsimonious;Prudence;55.8 (0.9);n.r.;n.r.;n.r.;34.2;n.r.
+Gain-seeker;Merit-praemium;Prudence;34.1 (0.7);n.r.;n.r.;n.r.;39.1;n.r.
+Gain-seeker;Lowest-income;Prudence;72.0 (0.9);7.5 (0.4);n.r.;n.r.;31.5;33.4
+Gain-seeker;Lowest-consumption;Prudence;44.6 (0.7);n.r.;n.r.;n.r.;31.8;n.r.
+Gain-seeker;Parsimonious;Temperance;38.2 (0.9);20.0 (0.7);9.8 (0.6);n.r.;37.4;41.1
+Gain-seeker;Merit-praemium;Temperance;24.5 (0.5);10.4 (0.3);n.r.;n.r.;40.9;43.8
+Gain-seeker;Lowest-income;Temperance;53.6 (1.4);14.0 (1.1);n.r.;n.r.;27.8;23.6
+Gain-seeker;Lowest-consumption;Temperance;11.5 (0.6);n.r.;n.r.;n.r.;23.9;n.r.
+Gain-seeker;Parsimonious;Equality;16.2 (0.4);n.r.;n.r.;n.r.;40.6;n.r.
+Gain-seeker;Merit-praemium;Equality;8.2 (0.3);n.r.;n.r.;n.r.;44.4;n.r.
+Gain-seeker;Lowest-income;Equality;27.5 (0.7);n.r.;n.r.;n.r.;31.8;n.r.
+Gain-seeker;Lowest-consumption;Equality;n.r.;n.r.;n.r.;n.r.;n.r.;n.r.
+Gain-seeker;Parsimonious;Merit-modus;15.1 (0.5);n.r.;n.r.;n.r.;36.2;n.r.
+Gain-seeker;Merit-praemium;Merit-modus;8.3 (0.3);n.r.;n.r.;n.r.;42.5;n.r.
+Gain-seeker;Lowest-income;Merit-modus;25.9 (0.7);n.r.;n.r.;n.r.;26.8;n.r.
+Gain-seeker;Lowest-consumption;Merit-modus;n.r.;n.r.;n.r.;n.r.;n.r.;n.r.
+Hybrid, P = 1/64;;;46.8 (0.3);20.2 (0.3);4.8 (0.2);n.r.;31.4;33.4
+Hybrid, P = 10%;;;48.2 (0.3);21.0 (0.2);5.0 (0.2);n.r.;31.1;33.0
+Hybrid, P = 20%;;;51.6 (0.3);22.6 (0.3);5.5 (0.2);n.r.;30.7;32.3
+Hybrid, P = 30%;;;57.0 (0.5);26.4 (0.4);6.8 (0.2);n.r.;30.4;31.5
+Hybrid, P = 40%;;;64.7 (0.4);34.5 (0.6);10.9 (0.5);n.r.;30.2;30.8
+Hybrid, P = 50%;;;73.2 (0.5);48.1 (0.9);22.8 (0.9);3.7 (0.6);30.1;30.3
+Hybrid, P = 60%;;;81.6 (0.5);64.8 (0.8);44.7 (1.1);19.6 (1.2);30.0;30.1
+Hybrid, P = 70%;;;89.3 (0.3);80.5 (0.6);69.9 (0.9);50.0 (1.5);30.0;30.0
+Hybrid, P = 80%;;;95.3 (0.2);91.6 (0.3);87.3 (0.5);78.0 (0.9);30.0;30.0
+Hybrid, P = 90%;;;98.8 (0.1);97.8 (0.1);96.8 (0.2);93.7 (0.3);30.0;30.0
+Hybrid, P = 91%;;;99.0 (0.1);98.3 (0.2);97.5 (0.2);94.8 (0.3);30.0;30.0
+Hybrid, P = 92%;;;99.2 (0.1);98.6 (0.1);97.9 (0.2);95.9 (0.3);30.0;30.0
+Hybrid, P = 93%;;;99.3 (0.1);98.9 (0.1);98.4 (0.1);96.7 (0.2);30.0;30.0
+Hybrid, P = 94%;;;99.5 (0.1);99.2 (0.1);98.8 (0.1);97.5 (0.2);30.0;30.0
+Hybrid, P = 95%;;;99.6 (0.0);99.4 (0.1);99.1 (0.1);98.1 (0.2);30.0;30.0
+Hybrid, P = 96%;;;99.7 (0.0);99.6 (0.1);99.4 (0.1);98.6 (0.2);30.0;30.0
+Hybrid, P = 97%;;;99.8 (0.0);99.7 (0.0);99.7 (0.1);99.1 (0.1);30.0;30.0
+Hybrid, P = 98%;;;99.9 (0.0);99.9 (0.0);99.8 (0.0);99.5 (0.1);30.0;30.0
+Hybrid, P = 99%;;;100.0 (0.0);100.0 (0.0);99.9 (0.0);99.7 (0.0);30.0;30.0
+Hybrid, P = 100%;;;100.0 (0.0);100.0 (0.0);100.0 (0.0);99.8 (0.0);30.0;30.0

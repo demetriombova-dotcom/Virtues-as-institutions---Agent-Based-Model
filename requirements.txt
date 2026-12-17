@@ -1,0 +1,9 @@
+# Tested with Python 3.14 (Python 3.10 or later should work)
+numpy>=2.0
+pandas>=2.2
+matplotlib>=3.8
+openpyxl>=3.1
+tqdm>=4.66
+psutil>=5.9          # optional: measures the busy cores before a run
+# optional
+streamlit>=1.37      # interface.py

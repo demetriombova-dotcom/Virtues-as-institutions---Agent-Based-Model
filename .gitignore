@@ -1,0 +1,17 @@
+# outputs: created by the scripts. Only the tables of results are in the repository (see README)
+Results/*
+!Results/paper/
+Results/paper/*.png
+!Results/summaries/
+Results/summaries/scale_study_repetitions.csv
+Results/summaries/scenarios_summary.xlsx
+
+# local files
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+.vscode/
+.claude/
+~$*.xlsx
