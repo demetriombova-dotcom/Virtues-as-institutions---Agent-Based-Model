@@ -7,8 +7,8 @@ Run it after the simulations of all the scenarios of scenarios.xlsx and after hy
 writes only what it can).
 
 Results/paper/, the tables of the paper:
-  table2_candidates.csv       the sufficient characters by the share of agents who must hold them; the first is the virtuous one
-  table3_robustness.csv       sufficient characters and vices in every scenario
+  table2_candidates.csv       the characters with fitness by the share of agents who must hold them; the first is the virtuous one
+  table3_robustness.csv       characters with fitness and vices in every scenario
   tableA1_configurations.csv  inclusiveness and productivity of survivors in every homogeneous economy, and in the hybrid economies of
                               the virtuous character
   tableA2_agents.csv          inclusiveness by number of agents
@@ -47,7 +47,7 @@ FILE_RE = re.compile(r"^simulation_results_seller_(.+)_buyer_(.+)_cons_(.+)\.csv
 TURNS = (25, 50, 100, 499)          # 499 is the last turn (turn 500 in the paper)
 MIN_REPETITIONS = int(os.environ.get("SG_MIN_REPETITIONS", 30))   # reporting condition (change only to test)
 MIN_AGENTS = 30
-SUFFICIENT = 95.0                   # a character is sufficient if it keeps at least this % included at turn 500
+FITNESS = 95.0                      # a character has fitness if it keeps at least this % included at turn 500
 ROLES = {"seller": ["zero-markup", "sell-seeker", "merit-vindication", "gain-seeker"],
          "buyer": ["parsimonious", "merit-praemium", "lowest-income", "lowest-consumption"],
          "consumption": ["precaution", "temperance", "equality", "merit-modus"]}
@@ -90,7 +90,7 @@ def reporting_condition(d):
 
 
 def best_candidate():
-    """The sufficient character that keeps the hybrid economy inclusive with the lowest share of agents who hold it, against all
+    """The character with fitness that keeps the hybrid economy inclusive with the lowest share of agents who hold it, against all
     the other characters (first row of the sheet candidates of hybrid_study.xlsx); at equal share, the most inclusive on average."""
     d = pd.read_excel(HYBRID, sheet_name="candidates")
     return tuple(d[d["others"] == "all"].iloc[0][KEYS])
@@ -132,33 +132,33 @@ def ci(x):
 # ------------------------------------------------------------------------------------------------------ tables
 def classify(d, means):
     """Dispositions of one scenario: inclusiveness at each turn and over the 500 turns (average of the 16 characters that share the
-    disposition) and number of sufficient characters that include it, that is, that keep at least SUFFICIENT % of the agents
+    disposition) and number of characters with fitness that include it, that is, that keep at least FITNESS % of the agents
     included at turn 500 when all agents share them. A disposition that is in none is a vice. The virtues are found in a second
-    step, among the sufficient characters, with hybrid economies (hybrid_study.py)."""
+    step, among the characters with fitness, with hybrid economies (hybrid_study.py)."""
     char = d.groupby(KEYS + ["t"])["included_pct"].mean().unstack("t")
-    sufficient = char[499] >= SUFFICIENT
+    fit = char[499] >= FITNESS
     rows = []
     for role, rules in ROLES.items():
         by_turn = char.groupby(level=role).mean().loc[rules]
         area = means.groupby(role)["mean"].mean().loc[rules]
-        n = sufficient.groupby(level=role).sum().loc[rules]
+        n = fit.groupby(level=role).sum().loc[rules]
         for r in rules:
             half = max([ci(d[(d[role] == r) & (d["t"] == t)].groupby("simulation id")["included_pct"].mean()) for t in TURNS])
-            rows.append({"role": role, "trait": r, "sufficient characters": int(n[r]),
-                         "vice": "n.a." if not sufficient.any() else not n[r],
+            rows.append({"role": role, "trait": r, "characters with fitness": int(n[r]),
+                         "vice": "n.a." if not fit.any() else not n[r],
                          **{f"turn {500 if t == 499 else t}": by_turn.at[r, t] for t in TURNS}, "mean": area[r],
                          "largest ci95 half-width": half})
-    return pd.DataFrame(rows), sufficient, char
+    return pd.DataFrame(rows), fit, char
 
 
 def characters_table(d, means):
-    """The 64 characters of the baseline by inclusiveness at turn 500 when all agents share them: the sufficient ones (first step of
+    """The 64 characters of the baseline by inclusiveness at turn 500 when all agents share them: those with fitness (first step of
     the definition of virtue, Section 3.6) are the candidates that hybrid_study.py reads."""
-    traits, sufficient, char = classify(d, means)
+    traits, fit, char = classify(d, means)
     x = char[499].rename("inclusiveness").reset_index()
     half = d[d["t"] == 499].groupby(KEYS)["included_pct"].apply(ci)
     x["ci95 half-width"] = [half[tuple(r[k] for k in KEYS)] for _, r in x.iterrows()]
-    x["sufficient"] = [bool(sufficient[tuple(r[k] for k in KEYS)]) for _, r in x.iterrows()]
+    x["fitness"] = [bool(fit[tuple(r[k] for k in KEYS)]) for _, r in x.iterrows()]
     x = x.sort_values("inclusiveness", ascending=False, kind="stable")
     x.insert(0, "rank", range(1, len(x) + 1))
     return x
@@ -221,15 +221,15 @@ def favorable_share(g, p):
 
 
 def candidates_table():
-    """Table 2: the sufficient characters, from the one that needs the lowest share of agents who hold it to keep the hybrid economy
-    inclusive; the first is the virtuous character. Also the control against the characters that are not sufficient."""
+    """Table 2: the characters with fitness, from the one that needs the lowest share of agents who hold it to keep the hybrid economy
+    inclusive; the first is the virtuous character. Also the control against the characters without fitness."""
     d = pd.read_excel(HYBRID, sheet_name="candidates")
     base = d[d["others"] == "all"].drop(columns="others").reset_index(drop=True)
     base.insert(0, "rank", range(1, len(base) + 1))
     runs, p = pd.read_excel(HYBRID, sheet_name="all"), "P (virtuous at birth)"
     runs = runs[(runs["turn"] == 500) & (runs[p] < 1)].sort_values(p)
     base["share that favors its holders (%)"] = [favorable_share(runs[(runs[KEYS] == list(c)).all(axis=1)], p) for c in base[KEYS].itertuples(index=False)]
-    control = d[d["others"] == "insufficient"].reset_index(drop=True)
+    control = d[d["others"] == "control"].reset_index(drop=True)
     if len(control) == len(base) and control["P = 99%"].notna().all():
         control["rank, control"] = range(1, len(control) + 1)
         control = control[KEYS + ["lowest inclusive share (%)", "rank, control"]]
@@ -238,22 +238,22 @@ def candidates_table():
 
 
 def robustness_table(data, means, virtuous):
-    """Table 3: for every scenario (and for the baseline with other inclusion thresholds) the sufficient characters, those that are
+    """Table 3: for every scenario (and for the baseline with other inclusion thresholds) the characters with fitness, those that are
     gained or lost with respect to the baseline, the vices that change, the virtuous character of the baseline, the best character
-    that is not sufficient in the baseline, and the hybrid economy in which all the characters are equally likely."""
+    without fitness in the baseline, and the hybrid economy in which all the characters are equally likely."""
     hybrid = pd.read_excel(HYBRID, sheet_name="scenarios") if HYBRID.exists() else pd.DataFrame()
-    base_traits, base_sufficient, _ = classify(data["base"], means["base"])
+    base_traits, base_fit, _ = classify(data["base"], means["base"])
     vices = lambda traits: list(traits.loc[traits["vice"] == True, "trait"])
     names = lambda index: "; ".join(" / ".join(c) for c in index)
     rows = []
 
     def add(label, scenario, d, mean, hybrid_column):
-        traits, sufficient, char = classify(d, mean)
-        char, reference = char[499], base_sufficient.reindex(char.index)
-        row = {"scenario": label, "sufficient characters": int(sufficient.sum()),
+        traits, fit, char = classify(d, mean)
+        char, reference = char[499], base_fit.reindex(char.index)
+        row = {"scenario": label, "characters with fitness": int(fit.sum()),
                "virtuous character, t500": char[virtuous] if virtuous else np.nan,
-               "best character not sufficient in the baseline, t500": char[~reference].max(),
-               "no longer sufficient": names(char.index[reference & ~sufficient]), "newly sufficient": names(char.index[~reference & sufficient]),
+               "best character without fitness in the baseline, t500": char[~reference].max(),
+               "lost fitness": names(char.index[reference & ~fit]), "gained fitness": names(char.index[~reference & fit]),
                "no longer vices": ", ".join(v for v in vices(base_traits) if v not in vices(traits)),
                "new vices": ", ".join(v for v in vices(traits) if v not in vices(base_traits))}
         for t in (25, 50, 100, 500):
@@ -304,7 +304,7 @@ def agents_table(virtuous):
 def scenarios_table(data):
     """Table A.3 and the comparisons by seller rule: for every scenario, the average inclusiveness of each seller rule, the rank
     correlation of the 64 characters with the baseline, and the lowest inclusiveness at turn 500 among the characters that
-    are sufficient in the baseline."""
+    have fitness in the baseline."""
     char = {n: d.groupby(KEYS + ["t"])["included_pct"].mean().unstack("t") for n, d in data.items()}
     base, rows = char["base"], []
     for name, c in char.items():
@@ -314,7 +314,7 @@ def scenarios_table(data):
             for s, x in c[t].groupby(level="seller").mean().loc[ROLES["seller"]].items():
                 row[f"{s}, t{turn}"] = x
             row[f"rank correlation, t{turn}"] = c[t].rank().corr(base[t].reindex(c.index).rank())
-        row["lowest of the sufficient in the baseline, t500"] = c[499][base[499].reindex(c.index) >= SUFFICIENT].min()
+        row["lowest of those with fitness in the baseline, t500"] = c[499][base[499].reindex(c.index) >= FITNESS].min()
         rows.append(row)
     return pd.DataFrame(rows)
 

@@ -1,4 +1,4 @@
-scenario;sufficient characters;virtuous character, t500;best character not sufficient in the baseline, t500;no longer sufficient;newly sufficient;no longer vices;new vices;hybrid, t25;hybrid, t50;hybrid, t100;hybrid, t500
+scenario;characters with fitness;virtuous character, t500;best character without fitness in the baseline, t500;lost fitness;gained fitness;no longer vices;new vices;hybrid, t25;hybrid, t50;hybrid, t100;hybrid, t500
 Baseline;12;99.8;89.555;;;;;46.793333;20.156667;4.77;0.218333
 Minimum productivity 5;10;99.43;80.34;"zero-markup / lowest-consumption / merit-modus; zero-markup / parsimonious / merit-modus";;;;42.681667;17.580833;4.236667;0.2125
 Minimum productivity 20;13;99.895;97.7;;zero-markup / parsimonious / precaution;precaution;;51.329167;24.904167;6.194167;0.214167

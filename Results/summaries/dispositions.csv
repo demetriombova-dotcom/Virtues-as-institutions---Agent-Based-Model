@@ -1,4 +1,4 @@
-role;trait;sufficient characters;vice;turn 25;turn 50;turn 100;turn 500;mean;largest ci95 half-width
+role;trait;characters with fitness;vice;turn 25;turn 50;turn 100;turn 500;mean;largest ci95 half-width
 seller;zero-markup;12;False;99.615938;97.118438;93.99;84.642812;89.983887;0.211335
 seller;sell-seeker;0;True;63.785625;49.05875;35.86;11.705625;27.061919;0.442692
 seller;merit-vindication;0;True;50.323125;26.169688;8.126875;0.8625;8.600523;0.323663

@@ -218,7 +218,8 @@ rule is the code of section 3.
 
 ## 9. Hybrid economies (`hybrid_study.py`)
 
-The candidates are the sufficient characters of `Results/summaries/characters.csv`; the parts are described in the README. Settings at the
+The candidates are the characters with fitness (at least 95% of the initial agents included at turn 500 when all agents share them), read
+from `Results/summaries/characters.csv`; the parts are described in the README. Settings at the
 top of the script: `SHARES` (values of P, the probability of being born with the candidate character), `INCLUSIVE` (95%), `AGENTS`, `TURNS` (499 is turn 500 in the paper), `TYPE_SEED`
 (seed of the draws of the characters), `MIN_REPETITIONS`, `MIN_AGENTS` (reporting condition), `SELECTION_TURNS` (turns of the sheet `selection`), `GENERATIONS` and
 `FIRST_SHARES` (part `generations`). All the other parameters
@@ -231,7 +232,7 @@ has one row per repetition and turn:
 |---|---|
 | `repetition`, `turn`, `agents` | Repetition (from 0), turn, initial agents |
 | `virtuous at birth`, `virtuous alive` | Agents born with the candidate character (part `mixed`: one of the candidates); those alive at the end of the turn |
-| `sufficient at birth`, `sufficient alive` | The same for all the sufficient characters, also when drawn among the others |
+| `with fitness at birth`, `with fitness alive` | The same for all the characters with fitness, also when drawn among the others |
 | `alive` | Agents alive at the end of the turn |
 | `included`, `included_x40` … `included_x100` | Included agents with the main λ and with λ = 0.4, 0.5, 0.6, 1 |
 | `mean productivity` | Mean productivity of the agents alive |
@@ -243,9 +244,9 @@ In the part `generations`, `runs.csv` has one row per repetition and generation,
 alive with each of the 64 characters: their shares are the starting shares of the next generation.
 
 `Results/summaries/hybrid_study.xlsx`. The sheet `candidates` has one row per candidate and
-type of the other agents (`others`: `all` or `insufficient`), from the lowest to the highest `lowest inclusive share (%)`: the lowest share P from
+type of the other agents (`others`: `all` or `control`, the characters without fitness), from the lowest to the highest `lowest inclusive share (%)`: the lowest share P from
 which the economy is inclusive at turn 500 (empty: none); `average inclusiveness`: average over the values of `SHARES`; then inclusiveness at
-each of them. The sheets `all`, `insufficient`, `mixed`, `scenarios` and `agents` (parts of the same name) have one row per economy and turn:
+each of them. The sheets `all`, `control`, `mixed`, `scenarios` and `agents` (parts of the same name) have one row per economy and turn:
 
 | Column | Meaning |
 |---|---|
@@ -261,7 +262,7 @@ each of them. The sheets `all`, `insufficient`, `mixed`, `scenarios` and `agents
 A repetition that stopped keeps its last values. The sheet `traits` has one row per rule: share (%) of the agents alive
 that hold it, at birth and at each turn, when all the characters are equally likely (P = 1/64).
 
-Sheet `selection` (parts `all` and `insufficient`): does the share of the agents who hold the candidate character grow as the others exit? One
+Sheet `selection` (parts `all` and `control`): does the share of the agents who hold the candidate character grow as the others exit? One
 row per economy and turn.
 
 | Column | Meaning |
@@ -279,7 +280,7 @@ Sheet `generations`: one row per share in the first generation and generation.
 | `lineages` | Repetitions that reach the generation (a lineage ends if fewer than 30 agents survive) |
 | `virtuous at birth (%)` | Agents born with the virtuous character, mean over all the repetitions: a lineage that has ended counts as 0 |
 | `virtuous at birth, lineages not ended (%)`, its `ci95`, `lowest` and `highest` | The same over the lineages that have not ended: mean, half-width of the 95% confidence interval and range |
-| `virtuous among the survivors, lineages not ended (%)`, `sufficient at birth (%)` | Virtuous among the agents alive at turn 500; agents born with any sufficient character |
+| `virtuous among the survivors, lineages not ended (%)`, `with fitness at birth (%)` | Virtuous among the agents alive at turn 500; agents born with any character with fitness |
 | `alive (%)`, `inclusiveness`, `inclusiveness ci95` | % of the agents born in the generation, over all the repetitions: a lineage that has ended counts as 0 |
 | `inclusive lineages`, `lineages without virtuous` | Repetitions in which at least 95% of the agents are included at turn 500; lineages not ended in which the virtuous have disappeared (less than 0.5% at birth) |
 | `other character 1`, `other character 2` and their `(%)` | The two most common characters, after the virtuous one, among the survivors, and their share of the survivors |
@@ -292,11 +293,11 @@ Sheet `generations`: one row per share in the first generation and generation.
 |---|---|
 | `rank`, `seller`, `buyer`, `consumption` | Position and character |
 | `inclusiveness`, `ci95 half-width` | Inclusiveness at turn 500 and half-width of its 95% confidence interval |
-| `sufficient` | TRUE if inclusiveness is at least 95%: the candidates of the hybrid economies |
+| `fitness` | TRUE if inclusiveness is at least 95%: the candidates of the hybrid economies |
 
-`Results/paper/table2_candidates.csv`: the sufficient characters, from the one that requires the lowest share of agents who hold it; the
+`Results/paper/table2_candidates.csv`: the characters with fitness, from the one that requires the lowest share of agents who hold it; the
 first is the virtuous character. Columns as in the sheet `candidates` (section 9), against all the other characters; `lowest inclusive
-share, control (%)` and `rank, control`: against the characters that are not sufficient; `share that favors its holders (%)`: share from which the agents born with the
+share, control (%)` and `rank, control`: against the characters without fitness; `share that favors its holders (%)`: share from which the agents born with the
 character survive more than the others, on average over the 500 turns (linear interpolation; empty: never).
 
 `Results/summaries/dispositions.csv`: one row per disposition (rule), baseline.
@@ -304,19 +305,19 @@ character survive more than the others, on average over the 500 turns (linear in
 | Column | Meaning |
 |---|---|
 | `role`, `trait` | Role (seller, buyer, consumption) and rule |
-| `sufficient characters` | Sufficient characters (at least 95% of the initial agents included at turn 500) that include the trait, out of 16 |
-| `vice` | TRUE if the disposition is in no sufficient character (`n.a.` if no character is sufficient). The virtues are the dispositions of the virtuous character |
+| `characters with fitness` | Characters with fitness (at least 95% of the initial agents included at turn 500) that include the rule, out of 16 |
+| `vice` | TRUE if the disposition is in no character with fitness (`n.a.` if no character has fitness). The virtues are the dispositions of the virtuous character |
 | `turn 25` … `turn 500`, `mean` | Inclusiveness, average of the 16 characters that include the trait, at each turn and over the 500 turns |
 | `largest ci95 half-width` | Largest half-width of the 95% confidence interval over the four turns |
 
-`Results/paper/table3_robustness.csv`: one row per scenario, and the baseline with inclusion measured at λ = 0.4, 0.6 and 1 (`Threshold ...`): number of sufficient
-characters; inclusiveness at turn 500 of the virtuous character and of the best character that is not sufficient in the
-baseline; the characters that are `no longer sufficient` and `newly sufficient` with
+`Results/paper/table3_robustness.csv`: one row per scenario, and the baseline with inclusion measured at λ = 0.4, 0.6 and 1 (`Threshold ...`): number of characters
+with fitness; inclusiveness at turn 500 of the virtuous character and of the best character without fitness in the
+baseline; the characters that `lost fitness` and `gained fitness` with
 respect to the baseline; the dispositions that are `no longer vices` and the `new vices`; inclusiveness of the hybrid economy in which all the characters are equally likely.
 
 `Results/summaries/survivors.csv` is the sheet `traits` of section 9; `tableA1_configurations.csv` has one row per
 character and one per hybrid economy of the baseline (`Hybrid, P = ...`); `n.r.` is not reported;
 `tableA2_agents.csv` inclusiveness by seller rule and of the hybrid economy at turns 25 and 50 by number of agents, with the
 half-width of the 95% confidence interval, and of the virtuous character at turn 100; `tableA3_scenarios.csv` inclusiveness
-by seller rule, rank correlation with the baseline and lowest value of the baseline sufficient characters, by scenario; `correlations.csv` the correlations quoted in the text; `reporting_condition.csv` the
+by seller rule, rank correlation with the baseline and lowest value of the characters with fitness in the baseline, by scenario; `correlations.csv` the correlations quoted in the text; `reporting_condition.csv` the
 reporting condition for every scenario, character and turn.

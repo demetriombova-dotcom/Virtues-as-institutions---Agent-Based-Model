@@ -18,7 +18,7 @@ SIMULATIONS = os.path.join(RESULTS, "simulations")
 FIGURES = os.path.join(RESULTS, "figures")
 LOGS = os.path.join(RESULTS, "logs")
 
-CHARACTERS = os.path.join(SUMMARIES, "characters.csv")          # the sufficient characters: written by paper_tables.py, read by hybrid_study.py
+CHARACTERS = os.path.join(SUMMARIES, "characters.csv")          # the 64 characters and their fitness: written by paper_tables.py, read by hybrid_study.py
 HYBRID_TABLES = os.path.join(SUMMARIES, "hybrid_study.xlsx")    # written by hybrid_study.py, read by paper_tables.py and paper_figures.py
 SCALE_TABLES = os.path.join(SUMMARIES, "scale_study.xlsx")
 HYBRID_RUNS = os.path.join(SIMULATIONS, "hybrid_study")

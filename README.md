@@ -45,7 +45,7 @@ Needed for the paper:
 | `paths.py` | The folders of `Results/` |
 | `simulation.py` | The model. Runs the 64 homogeneous economies of one scenario in parallel |
 | `run_scenarios.py` | Runs the scenarios marked `do = TRUE` |
-| `hybrid_study.py` | Hybrid economies: every sufficient character among other characters, by share of the agents who hold it; selection within one economy and over generations |
+| `hybrid_study.py` | Hybrid economies: every character with fitness among other characters, by share of the agents who hold it; selection within one economy and over generations |
 | `scale_study.py` | The baseline with different numbers of agents |
 | `paper_tables.py` | Tables of the paper (2, 3, A.1, A.2 and A.3) and summaries, from the saved results |
 | `paper_figures.py` | Figures of the paper (1, 2, 3, 4 and A.1), from the saved results |
@@ -92,7 +92,7 @@ Results/
 | Figure 3 | `Results/paper/figure3_survival.png` |
 | Figure 4 | `Results/paper/figure4_selection.png` |
 | Figure A.1 | `Results/paper/figureA1_candidates_control.png` |
-| Values of Figures 2, 3 and A.1 | `Results/summaries/hybrid_study.xlsx`, sheets `candidates`, `all` and `insufficient` |
+| Values of Figures 2, 3 and A.1 | `Results/summaries/hybrid_study.xlsx`, sheets `candidates`, `all` and `control` |
 | Values of Figure 4 | `Results/summaries/hybrid_study.xlsx`, sheets `selection` and `generations` |
 | Correlations between inclusiveness and productivity | `Results/summaries/correlations.csv` |
 
@@ -106,7 +106,7 @@ It runs, in this order:
 
 1. `run_scenarios.py --no-figures`: the 13 scenarios of `scenarios.xlsx`, all with `do = TRUE`. Each one took between 30
    and 50 minutes on a desktop computer with 16 threads, about 9 hours in total.
-2. `paper_tables.py`: `characters.csv`, from which `hybrid_study.py` reads the sufficient characters.
+2. `paper_tables.py`: `characters.csv`, from which `hybrid_study.py` reads the candidates (the characters with fitness).
 3. `hybrid_study.py`: the hybrid economies (about four hours).
 4. `scale_study.py`: the number of agents (about 10 minutes).
 5. `paper_tables.py` and `paper_figures.py`: all the tables and the figures. The tables are written over those of the
@@ -203,20 +203,21 @@ The study takes the column `base` of `scenarios.xlsx` and changes only the numbe
 ```
 python hybrid_study.py                         # simulations not yet saved, then tables
 python hybrid_study.py --analyze               # only tables, from the saved results
-python hybrid_study.py --only all insufficient # only some parts
+python hybrid_study.py --only all control      # only some parts
 python hybrid_study.py --force                 # run again also what is saved
 python hybrid_study.py --test                  # short check: 2 repetitions of 30 turns with 300 agents, separate folders
 ```
 
-The candidates are the sufficient characters of the homogeneous economies, read from `Results/summaries/characters.csv`.
+The candidates are the characters with fitness: those that keep the homogeneous economy inclusive (at least 95% of the initial agents
+included at turn 500). They are read from `Results/summaries/characters.csv`.
 Each agent is born with the candidate character with probability P and otherwise with one of the other characters, all
 equally likely.
 
 | Part | Agents born with probability P | The others | P | Scenario and agents |
 |---|---|---|---|---|
 | `all` | each candidate, one at a time | all the other 63 characters | `SHARES`, then refined | `base`, 3,000 |
-| `insufficient` | each candidate, one at a time | the characters that are not sufficient | `SHARES`, then refined | `base`, 3,000 |
-| `mixed` | all the candidates together | the characters that are not sufficient | `SHARES` | `base`, 3,000 |
+| `control` | each candidate, one at a time | the characters without fitness | `SHARES`, then refined | `base`, 3,000 |
+| `mixed` | all the candidates together | the characters without fitness | `SHARES` | `base`, 3,000 |
 | `scenarios` | all the 64 characters equally likely | | 1/64 | every scenario, 3,000 |
 | `agents` | all the 64 characters equally likely | | 1/64 | `base`, 500, 1,000 and 2,000 |
 | `generations` | the virtuous character | in the first generation, all the other 63 characters | `FIRST_SHARES` | `base`, 3,000 |
@@ -259,6 +260,24 @@ busy and uses the free ones minus `reserved_cores` (2, set in `parameters.py`), 
   other indicators are averaged over the repetitions that still have survivors.
 - On Windows, `multiprocessing` starts new processes that read `parameters.py` again: this is why the scenario is
   passed through the environment variable `SG_SCENARIO`.
+
+## Extending the model
+
+The paper is a first step. The criterion by which it identifies virtues (fitness: the goal is reached when everyone holds a
+character; perfection: with the fewest holders) can be applied with other rules, parameters, populations and goals, and extensions
+are welcome. The most common ones:
+
+| To change | Where |
+|---|---|
+| Parameters and scenarios | a column of `scenarios.xlsx` |
+| A selling rule | `update_prices_vectorized` in `simulation.py` |
+| A buying rule | `buyer_decision_arrays` in `simulation.py` |
+| A consumption rule | `consumption_targets` in `simulation.py` |
+| The distribution of the characters (equally likely in the paper, for lack of evidence) | `draw_characters` in `hybrid_study.py` |
+| The goal | `included` in `simulation.py` (who reaches the goal in each turn); the thresholds `FITNESS` in `paper_tables.py` and `INCLUSIVE` in `hybrid_study.py` |
+
+The name of a new rule must also be added to the lists of rules in `parameters.py`, `hybrid_study.py`, `paper_tables.py` and
+`scale_study.py`. Questions, errors and extensions can be shared by opening an issue on GitHub.
 
 ## License
 

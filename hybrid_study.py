@@ -1,22 +1,22 @@
 """
-Hybrid economies: which of the sufficient characters keeps the economy inclusive when not everyone shares it, and how many
+Hybrid economies: which of the characters with fitness keeps the economy inclusive when not everyone shares it, and how many
 agents must share it? Does the market select the agents who hold it until they are enough? (Section 4.2 of the paper.)
 
     python hybrid_study.py                 simulations not yet saved, then tables
     python hybrid_study.py --analyze       only tables, from the saved results
-    python hybrid_study.py --only all      only one part, or more (all, insufficient, mixed, scenarios, agents,
+    python hybrid_study.py --only all      only one part, or more (all, control, mixed, scenarios, agents,
                                            generations)
     python hybrid_study.py --force         run again also what is already saved
     python hybrid_study.py --test          short check (2 repetitions, 30 turns, 300 agents) in separate folders
 
-The candidates are the sufficient characters of the homogeneous economies, read from Results/summaries/characters.csv: run
+The candidates are the characters with fitness, those that keep the homogeneous economy inclusive, read from Results/summaries/characters.csv: run
 paper_tables.py first. Each agent is born with the candidate character with probability P, and otherwise with one of the
 other characters, all equally likely.
 
 Parts:
   all            each candidate, one at a time, against all the other 63 characters
-  insufficient   each candidate, one at a time, against the characters that are not sufficient
-  mixed          all the candidates together (equally likely) against the characters that are not sufficient
+  control        each candidate, one at a time, against the characters without fitness
+  mixed          all the candidates together (equally likely) against the characters without fitness
   scenarios      every scenario of scenarios.xlsx, all the 64 characters equally likely
   agents         scenario 'base' with other numbers of agents (AGENTS), all the 64 characters equally likely
   generations    the virtuous character (the first of the sheet candidates) against all the others, for GENERATIONS generations. The
@@ -35,7 +35,7 @@ Output:
   Results/simulations/hybrid_study/<part>/[<candidate>/]<scenario>_n<agents>_P<100 P>/runs.csv, study.json   one row per repetition
                                           and turn (generations: one row per repetition and generation, with the number of
                                           survivors of every character)
-  Results/summaries/hybrid_study.xlsx     sheets: candidates, all, insufficient, mixed, scenarios, agents, traits, selection,
+  Results/summaries/hybrid_study.xlsx     sheets: candidates, all, control, mixed, scenarios, agents, traits, selection,
                                           generations
 """
 import argparse
@@ -62,8 +62,8 @@ EQUAL = 1 / 64                                   # every character has the same 
 SHARES = [0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 1.0]
 INCLUSIVE = 95.0                                 # the economy is inclusive if at least this % of agents is included at the end
 REFERENCE = ('zero-markup', 'parsimonious', 'temperance')   # only a label in the parts scenarios and agents, where all are equal
-PARTS = ['all', 'insufficient', 'mixed', 'scenarios', 'agents', 'generations']
-CANDIDATE_PARTS = ('all', 'insufficient')
+PARTS = ['all', 'control', 'mixed', 'scenarios', 'agents', 'generations']
+CANDIDATE_PARTS = ('all', 'control')
 AGENTS = [500, 1000, 2000]
 GENERATIONS = 8
 FIRST_SHARES = [0.4, 0.45, 0.5, 0.55, 0.6, 0.7, 0.8, 0.9]   # probability of the virtuous character in the first generation
@@ -82,10 +82,10 @@ def table_of_characters(path=CHARACTERS_FILE):
     return pd.read_csv(path, sep=';')
 
 
-def sufficient_characters():
+def characters_with_fitness():
     """The characters that keep the homogeneous economy inclusive, in the order of CHARACTERS."""
     t = table_of_characters()
-    found = {tuple(r) for r in t.loc[t['sufficient'], ['seller', 'buyer', 'consumption']].itertuples(index=False)}
+    found = {tuple(r) for r in t.loc[t['fitness'], ['seller', 'buyer', 'consumption']].itertuples(index=False)}
     return [c for c in CHARACTERS if c in found]
 
 
@@ -110,10 +110,10 @@ def start_worker(scenario):
 
 def run_repetition(task):
     """One repetition of one economy: one row per turn."""
-    folder, p, n, virtuous, others, sufficient, j, n_turns = task
+    folder, p, n, virtuous, others, fit, j, n_turns = task
     sim.matrix_width = sim.matrix_height = sim.grid_side(n)
     characters, is_virtuous = draw_characters(p, j, n, virtuous, others)
-    is_sufficient = np.array([c in sufficient for c in characters])
+    has_fitness = np.array([c in fit for c in characters])
     np.random.seed(sim.seed_base + j)
     players = sim.generate_new_players_local(n_players=n, characters=characters)
     rules = {c: players[c].to_numpy(object) for c in ('seller_modality', 'buyer_modality', 'consumption_modality')}
@@ -126,7 +126,7 @@ def run_repetition(task):
                'alive': int(alive.sum()), 'virtuous alive': int((alive & is_virtuous).sum()),
                'included': int(players['included'].sum()),
                'mean productivity': float(players.loc[alive, 'K'].mean()) if alive.any() else np.nan}
-        row['sufficient at birth'], row['sufficient alive'] = int(is_sufficient.sum()), int((alive & is_sufficient).sum())
+        row['with fitness at birth'], row['with fitness alive'] = int(has_fitness.sum()), int((alive & has_fitness).sum())
         for z in sim.recorded_inclusion_thresholds:
             tag = sim.inclusion_tag(z)
             row[f'included_{tag}'] = int(players[f'included_{tag}'].sum())
@@ -143,7 +143,7 @@ def run_repetition(task):
 
 def run_lineage(task):
     """One repetition of the part generations: one row per generation, with the state of the economy at its last turn."""
-    folder, p, n, virtuous, others, sufficient, j, n_turns, n_generations = task
+    folder, p, n, virtuous, others, fit, j, n_turns, n_generations = task
     sim.matrix_width = sim.matrix_height = sim.grid_side(n)
     characters, _ = draw_characters(p, j, n, virtuous, others)
     rows = []
@@ -164,7 +164,7 @@ def run_lineage(task):
         rows.append({'repetition': j, 'generation': g, 'agents': n, 'last turn': turn - 1,
                      'virtuous at birth': count(characters, virtuous), 'alive': len(survivors),
                      'virtuous alive': count(survivors, virtuous), 'included': int(players['included'].sum()),
-                     'sufficient at birth': count(characters, sufficient), 'sufficient alive': count(survivors, sufficient),
+                     'with fitness at birth': count(characters, fit), 'with fitness alive': count(survivors, fit),
                      **{f"alive {' / '.join(c)}": survivors.count(c) for c in CHARACTERS}})
         if len(survivors) < MIN_AGENTS:
             break
@@ -173,17 +173,17 @@ def run_lineage(task):
 
 def economies(table, parts):
     """List of (part, scenario, number of agents, P, list of the virtuous characters, list of the other characters)."""
-    n_base, candidates = int(table.at['n_players_hybrid', 'base']), sufficient_characters()
-    insufficient = [c for c in CHARACTERS if c not in candidates]
+    n_base, candidates = int(table.at['n_players_hybrid', 'base']), characters_with_fitness()
+    without_fitness = [c for c in CHARACTERS if c not in candidates]
     but = lambda c: [x for x in CHARACTERS if x != c]
     out = []
     for p in SHARES:
         if 'all' in parts:
             out += [('all', 'base', n_base, p, [c], but(c)) for c in candidates]
-        if 'insufficient' in parts and p < 1:                      # with P = 1 the economy is that of the part all
-            out += [('insufficient', 'base', n_base, p, [c], insufficient) for c in candidates]
+        if 'control' in parts and p < 1:                      # with P = 1 the economy is that of the part all
+            out += [('control', 'base', n_base, p, [c], without_fitness) for c in candidates]
         if 'mixed' in parts:
-            out.append(('mixed', 'base', n_base, p, candidates, insufficient))
+            out.append(('mixed', 'base', n_base, p, candidates, without_fitness))
     if 'scenarios' in parts:
         out += [('scenarios', s, int(table.at['n_players_hybrid', s]), EQUAL, [REFERENCE], but(REFERENCE)) for s in table.columns]
     if 'generations' in parts:
@@ -230,7 +230,7 @@ def is_done(folder, record):
 
 def run(table, todo, results, force, n_repetitions, n_turns, processes, n_generations=0):
     """n_generations > 0: lineages (part generations) instead of single economies."""
-    jobs, sufficient = {}, set(sufficient_characters())
+    jobs, fit = {}, set(characters_with_fitness())
     work, extra = (run_lineage, (n_generations,)) if n_generations else (run_repetition, ())
     for part, scenario, n, p, virtuous, others in todo:
         folder = folder_of(results, part, scenario, n, p, virtuous)
@@ -247,7 +247,7 @@ def run(table, todo, results, force, n_repetitions, n_turns, processes, n_genera
     for scenario, items in jobs.items():
         records = {folder: record for folder, record, *_ in items}
         collected = {folder: {} for folder in records}
-        tasks = [(folder, p, n, virtuous, others, sufficient, j, n_turns, *extra) for folder, _, p, n, virtuous, others in items
+        tasks = [(folder, p, n, virtuous, others, fit, j, n_turns, *extra) for folder, _, p, n, virtuous, others in items
                  for j in range(n_repetitions)]
         tasks.sort(key=lambda t: -t[1] * t[2])                     # the longest first
         with Pool(processes, initializer=start_worker, initargs=(scenario,)) as pool:
@@ -274,7 +274,7 @@ def saved_shares(results, part, virtuous):
         d = load(os.path.dirname(f))
         x = at_turn(d, record['n_turns'] - 1)
         out[record['P']] = (100 * x['included'] / x['agents']).mean()
-    if part == 'insufficient':                                     # the economy with P = 1 is saved in the part all
+    if part == 'control':                                     # the economy with P = 1 is saved in the part all
         out.update({p: v for p, v in saved_shares(results, 'all', virtuous).items() if p == 1})
     return out
 
@@ -362,7 +362,7 @@ def generations_rows(record, d):
                'virtuous at birth, lineages not ended (%)': birth.mean(), 'virtuous at birth ci95': mean_ci(birth)[1],
                'virtuous at birth, lowest': birth.min(), 'virtuous at birth, highest': birth.max(),
                'virtuous among the survivors, lineages not ended (%)': alive.mean(),
-               'sufficient at birth (%)': (100 * x['sufficient at birth'] / x['agents']).mean(),
+               'with fitness at birth (%)': (100 * x['with fitness at birth'] / x['agents']).mean(),
                'alive (%)': 100 * x['alive'].sum() / (n * record['n_agents']),
                'inclusiveness': values.mean(), 'inclusiveness ci95': mean_ci(values)[1],
                'inclusive lineages': int((values >= INCLUSIVE).sum()),
@@ -423,7 +423,7 @@ def analyze(results, out_file, turns):
                         traits.append(row)
     candidates = []
     for part in CANDIDATE_PARTS:
-        for c in sufficient_characters():
+        for c in characters_with_fitness():
             y = saved_shares(results, part, [c])
             if y:
                 candidates.append({'others': part, **dict(zip(('seller', 'buyer', 'consumption'), c)),
@@ -452,7 +452,7 @@ def main():
     table = read_scenario_table()
     results, out_file, turns = HYBRID_RUNS, HYBRID_TABLES, TURNS
     n_repetitions, n_turns = int(table.at['n_repetitions', 'base']), int(table.at['n_turns', 'base'])
-    print(f'candidates: {len(sufficient_characters())} sufficient characters')
+    print(f'candidates: {len(characters_with_fitness())} characters with fitness')
     if a.test:
         results, turns, n_repetitions, n_turns = results + '_test', [5, 10, 20, 29], 2, 30
         out_file = os.path.join(results, 'hybrid_study.xlsx')

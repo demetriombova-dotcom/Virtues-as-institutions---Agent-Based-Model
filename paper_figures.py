@@ -6,12 +6,12 @@ Figures of the paper, from the saved results (no simulation is run).
 Output in Results/paper/:
   figure1_homogeneous_economies.png   inclusiveness over time in the 64 homogeneous economies of the baseline, one bar for each,
                                       lighter as inclusiveness declines
-  figure2_candidates.png              hybrid economies: inclusiveness at turn 500 with each sufficient character, by share of the
+  figure2_candidates.png              hybrid economies: inclusiveness at turn 500 with each candidate, by share of the
                                       agents born with it, against all the other characters
-  figure3_survival.png                survival of the agents born with each sufficient character and of the others, average of the 500 turns
+  figure3_survival.png                survival of the agents born with each candidate and of the others, average of the 500 turns
   figure4_selection.png               the virtuous character: share of the agents who hold it among the survivors, share born with it
                                       and inclusiveness over the generations
-  figureA1_candidates_control.png     as Figure 2, against the characters that are not sufficient
+  figureA1_candidates_control.png     as Figure 2, against the characters without fitness
 """
 from pathlib import Path
 
@@ -23,7 +23,7 @@ import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 
 import paths
-from paper_tables import HYBRID, KEYS as ROLE_NAMES, ROLES, SUFFICIENT, best_candidate, economies_by_turn
+from paper_tables import HYBRID, KEYS as ROLE_NAMES, ROLES, FITNESS, best_candidate, economies_by_turn
 
 OUT = Path(paths.PAPER)
 SHADES = LinearSegmentedColormap.from_list("inclusiveness", ["#eaf2fb", "#b7d3f0", "#6da7e0", "#2a6fb8", "#0b2f5e"])
@@ -55,7 +55,7 @@ def draw_bars(ax, rows, data, title, axis, virtuous):
         ax.pcolormesh(edges, [i - 0.39, i + 0.39], np.ma.masked_invalid(x)[None, :], cmap=SHADES, norm=Normalize(0, 100),
                       rasterized=True, linewidth=0)
         ax.add_patch(plt.Rectangle((0, i - 0.39), edges[-1], 0.78, fill=False, ec="#b5b5b5", lw=0.4))
-        t = falls_below(d["inclusiveness"], SUFFICIENT)
+        t = falls_below(d["inclusiveness"], FITNESS)
         if t is not None:
             ax.plot([np.sqrt(t)] * 2, [i - 0.39, i + 0.39], color=MARK, lw=1.3, solid_capstyle="butt")
         bold = "bold" if key[:3] == virtuous else "normal"
@@ -127,8 +127,8 @@ def small_axes(ax, first_column, last_row):
 
 
 def candidates_by_probability(others, file):
-    """Inclusiveness at turn 500 of the sufficient characters in hybrid economies, by share of the agents born with them: one
-    panel for each consumption rule, one line for each buying rule. others: 'all' or 'insufficient' (sheets of hybrid_study.xlsx)."""
+    """Inclusiveness at turn 500 of the candidates (characters with fitness) in hybrid economies, by share of the agents born with them: one
+    panel for each consumption rule, one line for each buying rule. others: 'all' or 'control' (sheets of hybrid_study.xlsx)."""
     book = pd.read_excel(HYBRID, sheet_name=None)
     d = book[others]
     if others != "all":                                                # with P = 1 the economy is the same
@@ -138,7 +138,7 @@ def candidates_by_probability(others, file):
     fig.subplots_adjust(left=0.07, right=0.985, top=0.8, bottom=0.155, wspace=0.12)
     for k, (ax, consumption) in enumerate(zip(axes, ("temperance", "equality", "merit-modus"))):
         small_axes(ax, k == 0, True)
-        ax.axhline(SUFFICIENT, color=GREY, lw=0.8, ls=(0, (4, 3)), zorder=1)
+        ax.axhline(FITNESS, color=GREY, lw=0.8, ls=(0, (4, 3)), zorder=1)
         for buyer, (color, style, marker) in BUYER_STYLE.items():
             g = d[(d["consumption"] == consumption) & (d["buyer"] == buyer)].sort_values(P)
             ax.plot(100 * g[P], g["inclusiveness"], ls=style, marker=marker, color=color, lw=1.4, ms=3.4, mec="white", mew=0.35, label=buyer.capitalize(),
@@ -147,7 +147,7 @@ def candidates_by_probability(others, file):
         ax.set_xticks(range(30, 101, 10))
         ax.set_title(f"({'abc'[k]}) {consumption.capitalize()}", fontsize=8, fontweight="bold", loc="left", pad=4)
         ax.set_xlabel("Share born with the character (%)", fontsize=6.8, labelpad=2)
-    axes[0].text(29.5, SUFFICIENT - 1.5, "95%", fontsize=6.6, color=GREY, va="top")
+    axes[0].text(29.5, FITNESS - 1.5, "95%", fontsize=6.6, color=GREY, va="top")
     axes[0].set_ylabel("Inclusiveness at turn 500 (%)", fontsize=6.8, labelpad=2)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=4, fontsize=7.2, frameon=False, bbox_to_anchor=(0.53, 1.01), handlelength=2.2)
@@ -156,7 +156,7 @@ def candidates_by_probability(others, file):
 
 
 def survival_of_candidates(others, file):
-    """Survival of the agents born with each sufficient character and of the other agents, average of the 500 turns."""
+    """Survival of the agents born with each candidate and of the other agents, average of the 500 turns."""
     d = pd.read_excel(HYBRID, sheet_name=others)
     d = d[(d["turn"] == 500) & (d[P] >= 0.3) & (d[P] < 1)]
     buyers = list(BUYER_STYLE)
@@ -225,7 +225,7 @@ def selection_and_generations(file):
     b.set_yticks(range(50, 101, 10))
     b.text(73, 77, "Turn 500", fontsize=6.8, color=INK, va="center")
     b.text(62.5, 61.5, "no selection", fontsize=6.6, color=GREY, va="top")
-    for ax, column, level in ((b, None, needed), (c, "virtuous at birth (%)", needed), (e, "inclusiveness", SUFFICIENT)):
+    for ax, column, level in ((b, None, needed), (c, "virtuous at birth (%)", needed), (e, "inclusiveness", FITNESS)):
         ax.axhline(level, color=MARK, lw=0.8, ls=(0, (4, 3)), zorder=1)
         if column is None:
             continue
@@ -237,7 +237,7 @@ def selection_and_generations(file):
         ax.set_xticks(range(1, g["generation"].max() + 1))
         ax.set_xlabel("Generation", fontsize=6.8, labelpad=2)
     b.text(101.5, needed, f"{needed:.0f}%", fontsize=6.6, color=MARK, va="center")
-    for ax, level in ((c, needed), (e, SUFFICIENT)):         # beside the axes, clear of the last points
+    for ax, level in ((c, needed), (e, FITNESS)):         # beside the axes, clear of the last points
         ax.text(g["generation"].max() + 0.3, level, f"{level:.0f}%", fontsize=6.6, color=MARK, va="center")
     c.set_ylabel("Share born virtuous (%)", fontsize=6.8, labelpad=2)
     e.set_ylabel("Inclusiveness at turn 500 (%)", fontsize=6.8, labelpad=2)
@@ -257,8 +257,8 @@ def main():
     survival_of_candidates("all", "figure3_survival.png")
     if len(pd.read_excel(HYBRID, sheet_name="generations")):
         selection_and_generations("figure4_selection.png")
-    if len(pd.read_excel(HYBRID, sheet_name="insufficient")):
-        candidates_by_probability("insufficient", "figureA1_candidates_control.png")
+    if len(pd.read_excel(HYBRID, sheet_name="control")):
+        candidates_by_probability("control", "figureA1_candidates_control.png")
     print(f"figures in {OUT}")
 
 
