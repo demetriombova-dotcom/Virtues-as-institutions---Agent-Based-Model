@@ -6,7 +6,7 @@ Everything the paper needs, in the right order, from the simulations to the tabl
   1. scenarios.xlsx: every scenario with do = TRUE (run_scenarios.py, without the figures of plots.py, which the paper does
      not use: to draw them, set SG_SCENARIO=<scenario> and run plots.py)
   2. Table 2, which gives the virtuous character (paper_tables.py)
-  3. hybrid economies, with that virtuous character (hybrid_study.py)
+  3. hybrid economies, with the sufficient characters, and generations (hybrid_study.py)
   4. number of agents (scale_study.py)
   5. all the tables and the figure (paper_tables.py, paper_figures.py)
 It stops at the first step that fails. Started again, it repeats only what is missing: run_scenarios.py sets do = FALSE for

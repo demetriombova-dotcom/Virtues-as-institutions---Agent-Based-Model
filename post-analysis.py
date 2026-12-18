@@ -41,7 +41,7 @@ SELLERS = [("gain-seeker", "Gain-seeker", "#b71c1c", "D"),
            ("merit-vindication", "Merit-vindication", "#ef6c00", "^"),
            ("sell-seeker", "Sell-seeker", "#66bb6a", "s"),
            ("zero-markup", "Zero-markup", "#1b5e20", "o")]
-CONSUMPTION = [("prudence", "Prudence"),
+CONSUMPTION = [("precaution", "Precaution"),
                ("temperance", "Temperance"),
                ("equality", "Equality"),
                ("merit-modus", "Merit-modus")]

@@ -174,7 +174,7 @@ def update_prices_vectorized(players_df, merit_error):
 def consumption_targets(players_df, estimate_error):
     """Target of every agent, by consumption rule (Section 3.5 of the paper). It guides both purchases and consumption.
 
-    prudence     no target of its own before the exchange (inf): it spends what it has, and then moves its consumption
+    precaution   no target of its own before the exchange (inf): it spends what it has, and then moves its consumption
                  towards what it obtained
     temperance   adequate standard m* (what is enough: need)
     equality     mean productivity of the living agents, the equal share of total production
@@ -193,7 +193,7 @@ def consumption_targets(players_df, estimate_error):
 
 def update_consumption(players_df, target):
     """Usual consumption of every agent: m = e + a (target - e), never below subsistence, where e is what the agent actually
-    consumed in the previous turn and a = a_adjust is the same for all. The target of the prudent is what it bought."""
+    consumed in the previous turn and a = a_adjust is the same for all. The target of a precautionary agent is what it bought."""
     target = np.where(np.isinf(target), players_df["bought"].to_numpy(float), target)
     eaten = players_df["effective_consumption"].to_numpy(float)
     return np.maximum(cost_of_living, eaten + a_adjust * (target - eaten))

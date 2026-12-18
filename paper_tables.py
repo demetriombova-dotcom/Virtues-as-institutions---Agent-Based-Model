@@ -50,7 +50,7 @@ MIN_AGENTS = 30
 SUFFICIENT = 95.0                   # a character is sufficient if it keeps at least this % included at turn 500
 ROLES = {"seller": ["zero-markup", "sell-seeker", "merit-vindication", "gain-seeker"],
          "buyer": ["parsimonious", "merit-praemium", "lowest-income", "lowest-consumption"],
-         "consumption": ["prudence", "temperance", "equality", "merit-modus"]}
+         "consumption": ["precaution", "temperance", "equality", "merit-modus"]}
 KEYS = list(ROLES)
 THRESHOLDS = ("included_pct", "included_pct_x40", "included_pct_x60", "included_pct_x100")
 COLUMNS = ["simulation id", "turn", "survivors_count", "included_count", *THRESHOLDS, "survivors_pct", "average_k_survivors"]

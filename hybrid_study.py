@@ -1,10 +1,11 @@
 """
 Hybrid economies: which of the sufficient characters keeps the economy inclusive when not everyone shares it, and how many
-agents must share it? (Section 4.2 of the paper.)
+agents must share it? Does the market select the agents who hold it until they are enough? (Section 4.2 of the paper.)
 
     python hybrid_study.py                 simulations not yet saved, then tables
     python hybrid_study.py --analyze       only tables, from the saved results
-    python hybrid_study.py --only all      only one part, or more (all, insufficient, mixed, scenarios, agents)
+    python hybrid_study.py --only all      only one part, or more (all, insufficient, mixed, scenarios, agents,
+                                           generations)
     python hybrid_study.py --force         run again also what is already saved
     python hybrid_study.py --test          short check (2 repetitions, 30 turns, 300 agents) in separate folders
 
@@ -18,6 +19,11 @@ Parts:
   mixed          all the candidates together (equally likely) against the characters that are not sufficient
   scenarios      every scenario of scenarios.xlsx, all the 64 characters equally likely
   agents         scenario 'base' with other numbers of agents (AGENTS), all the 64 characters equally likely
+  generations    the virtuous character (the first of the sheet candidates) against all the others, for GENERATIONS generations. The
+                 first is the economy of the part all. At the end of each generation the shares of the characters among the survivors
+                 become the starting shares of the next one (each new agent takes the character of a survivor drawn at random), and
+                 everything else starts again: same number of agents, new productivities, the usual initial money and stocks. Every
+                 repetition is a lineage of its own; it ends if fewer than MIN_AGENTS agents survive.
 In the first three parts (scenario 'base') P takes the values of SHARES; for each candidate of the first two, other values are
 then added by bisection, until the lowest P that keeps the economy inclusive is known to one percentage point.
 
@@ -27,8 +33,10 @@ P and j, and an agent who is not has the same character at every lower P.
 
 Output:
   Results/simulations/hybrid_study/<part>/[<candidate>/]<scenario>_n<agents>_P<100 P>/runs.csv, study.json   one row per repetition
-                                          and turn
-  Results/summaries/hybrid_study.xlsx     sheets: candidates, all, insufficient, mixed, scenarios, agents, traits
+                                          and turn (generations: one row per repetition and generation, with the number of
+                                          survivors of every character)
+  Results/summaries/hybrid_study.xlsx     sheets: candidates, all, insufficient, mixed, scenarios, agents, traits, selection,
+                                          generations
 """
 import argparse
 import datetime
@@ -47,23 +55,25 @@ from paths import CHARACTERS as CHARACTERS_FILE, HYBRID_RUNS, HYBRID_TABLES
 # ------------------------------------------------------------------------------------------------------- settings
 SELLERS = ['zero-markup', 'sell-seeker', 'merit-vindication', 'gain-seeker']
 BUYERS = ['parsimonious', 'lowest-income', 'lowest-consumption', 'merit-praemium']
-CONSUMPTIONS = ['prudence', 'temperance', 'equality', 'merit-modus']
+CONSUMPTIONS = ['precaution', 'temperance', 'equality', 'merit-modus']
 CHARACTERS = list(product(SELLERS, BUYERS, CONSUMPTIONS))
 
 EQUAL = 1 / 64                                   # every character has the same probability
 SHARES = [0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 1.0]
 INCLUSIVE = 95.0                                 # the economy is inclusive if at least this % of agents is included at the end
 REFERENCE = ('zero-markup', 'parsimonious', 'temperance')   # only a label in the parts scenarios and agents, where all are equal
-PARTS = ['all', 'insufficient', 'mixed', 'scenarios', 'agents']
+PARTS = ['all', 'insufficient', 'mixed', 'scenarios', 'agents', 'generations']
 CANDIDATE_PARTS = ('all', 'insufficient')
 AGENTS = [500, 1000, 2000]
+GENERATIONS = 8
+FIRST_SHARES = [0.4, 0.45, 0.5, 0.55, 0.6, 0.7, 0.8, 0.9]   # probability of the virtuous character in the first generation
+SELECTION_TURNS = [25, 50, 100, 200, 300, 400, 499]
 TURNS = [25, 50, 100, 499]                       # 499 is the last turn, turn 500 in the paper
 TYPE_SEED = 20261215
 MIN_REPETITIONS, MIN_AGENTS = 30, 30             # reporting condition of the paper (Section 4)
 RESERVED_CORES = 2
 N_TURNS = [500]                                  # turns of the simulation, set by main()
-
-
+OUT_FILE = [HYBRID_TABLES]                       # file of the tables, set by main()
 
 # ---------------------------------------------------------------------------------------------------- simulations
 def table_of_characters(path=CHARACTERS_FILE):
@@ -131,6 +141,36 @@ def run_repetition(task):
     return folder, j, rows
 
 
+def run_lineage(task):
+    """One repetition of the part generations: one row per generation, with the state of the economy at its last turn."""
+    folder, p, n, virtuous, others, sufficient, j, n_turns, n_generations = task
+    sim.matrix_width = sim.matrix_height = sim.grid_side(n)
+    characters, _ = draw_characters(p, j, n, virtuous, others)
+    rows = []
+    for g in range(1, n_generations + 1):
+        if g > 1:                                                  # children of the survivors, each equally likely to be the parent
+            rng = np.random.default_rng([TYPE_SEED, j, g])
+            characters = [survivors[i] for i in rng.integers(len(survivors), size=n)]
+        np.random.seed(sim.seed_base + j + 1000 * (g - 1))         # the first generation is that of the part all
+        players = sim.generate_new_players_local(n_players=n, characters=characters)
+        turn = 0
+        while turn < n_turns and players['is_alive'].sum() >= 3 and \
+                (players['is_alive'] & (players['current_income'] > 0)).sum() >= 3:
+            players = sim.turn_simulation_local(players.copy(), True)
+            turn += 1
+        alive = players['is_alive'].to_numpy(bool)
+        survivors = [c for c, a in zip(characters, alive) if a]
+        count = lambda people, kind: sum(c in kind for c in people)
+        rows.append({'repetition': j, 'generation': g, 'agents': n, 'last turn': turn - 1,
+                     'virtuous at birth': count(characters, virtuous), 'alive': len(survivors),
+                     'virtuous alive': count(survivors, virtuous), 'included': int(players['included'].sum()),
+                     'sufficient at birth': count(characters, sufficient), 'sufficient alive': count(survivors, sufficient),
+                     **{f"alive {' / '.join(c)}": survivors.count(c) for c in CHARACTERS}})
+        if len(survivors) < MIN_AGENTS:
+            break
+    return folder, j, rows
+
+
 def economies(table, parts):
     """List of (part, scenario, number of agents, P, list of the virtuous characters, list of the other characters)."""
     n_base, candidates = int(table.at['n_players_hybrid', 'base']), sufficient_characters()
@@ -146,9 +186,18 @@ def economies(table, parts):
             out.append(('mixed', 'base', n_base, p, candidates, insufficient))
     if 'scenarios' in parts:
         out += [('scenarios', s, int(table.at['n_players_hybrid', s]), EQUAL, [REFERENCE], but(REFERENCE)) for s in table.columns]
+    if 'generations' in parts:
+        c = virtuous_character()
+        out += [('generations', 'base', n_base, p, [c], but(c)) for p in FIRST_SHARES]
     if 'agents' in parts:
         out += [('agents', 'base', n, EQUAL, [REFERENCE], but(REFERENCE)) for n in AGENTS]
     return out
+
+
+def virtuous_character():
+    """The first candidate against all the other characters: known after the part all (sheet candidates)."""
+    d = pd.read_excel(OUT_FILE[0], sheet_name='candidates')
+    return tuple(d[d['others'] == 'all'].iloc[0][['seller', 'buyer', 'consumption']])
 
 
 def part_folder(results, part, virtuous):
@@ -179,11 +228,15 @@ def is_done(folder, record):
     return all(saved.get(k) == v for k, v in record.items())
 
 
-def run(table, todo, results, force, n_repetitions, n_turns, processes):
+def run(table, todo, results, force, n_repetitions, n_turns, processes, n_generations=0):
+    """n_generations > 0: lineages (part generations) instead of single economies."""
     jobs, sufficient = {}, set(sufficient_characters())
+    work, extra = (run_lineage, (n_generations,)) if n_generations else (run_repetition, ())
     for part, scenario, n, p, virtuous, others in todo:
         folder = folder_of(results, part, scenario, n, p, virtuous)
         record = record_of(table, scenario, n, p, virtuous, others, n_repetitions, n_turns)
+        if n_generations:
+            record['n_generations'] = n_generations
         if force or not is_done(folder, record):
             jobs.setdefault(scenario, []).append((folder, record, p, n, virtuous, others))
     total = sum(len(v) for v in jobs.values()) * n_repetitions
@@ -194,11 +247,11 @@ def run(table, todo, results, force, n_repetitions, n_turns, processes):
     for scenario, items in jobs.items():
         records = {folder: record for folder, record, *_ in items}
         collected = {folder: {} for folder in records}
-        tasks = [(folder, p, n, virtuous, others, sufficient, j, n_turns) for folder, _, p, n, virtuous, others in items
+        tasks = [(folder, p, n, virtuous, others, sufficient, j, n_turns, *extra) for folder, _, p, n, virtuous, others in items
                  for j in range(n_repetitions)]
         tasks.sort(key=lambda t: -t[1] * t[2])                     # the longest first
         with Pool(processes, initializer=start_worker, initargs=(scenario,)) as pool:
-            for folder, j, rows in pool.imap_unordered(run_repetition, tasks, chunksize=1):
+            for folder, j, rows in pool.imap_unordered(work, tasks, chunksize=1):
                 collected[folder][j] = rows
                 finished += 1
                 if len(collected[folder]) == n_repetitions:
@@ -274,6 +327,53 @@ def average_survival(d):
             (100 * (over['alive'] - over['virtuous alive']) / o).mean().mean() if (o > 0).all() else np.nan)
 
 
+def share_of_the_living(x):
+    """% of the living agents who hold the candidate character, by repetition."""
+    return 100 * x['virtuous alive'] / x['alive'].where(x['alive'] > 0)
+
+
+def selection_rows(key, d):
+    """Does the share of the agents who hold the character grow as the others exit?"""
+    rows = []
+    for t in SELECTION_TURNS:
+        x, running = at_turn(d, t), d[d['turn'] == t]
+        share, half = mean_ci(share_of_the_living(x).dropna())
+        rows.append({**key, 'turn': 500 if t == 499 else t,
+                     'reported': len(running) >= MIN_REPETITIONS and running['included'].mean() >= MIN_AGENTS,
+                     'virtuous among the living (%)': share, 'ci95': half,
+                     'all the repetitions together (%)': 100 * x['virtuous alive'].sum() / max(1, x['alive'].sum()),
+                     'alive (%)': (100 * x['alive'] / x['agents']).mean(), 'inclusiveness': (100 * x['included'] / x['agents']).mean()})
+    return rows
+
+
+def generations_rows(record, d):
+    """One row per generation. A lineage that has ended counts as 0 in the following generations, except in the columns that refer
+    to the lineages that have not ended. The last columns are the two most common characters among the survivors who are not virtuous,
+    with their share of all the survivors."""
+    rows, n = [], record['n_repetitions']
+    for g in range(1, record['n_generations'] + 1):
+        x = d[d['generation'] == g]
+        if x.empty:
+            break
+        values = np.concatenate([(100 * x['included'] / x['agents']).to_numpy(), np.zeros(n - len(x))])
+        birth, alive = 100 * x['virtuous at birth'] / x['agents'], share_of_the_living(x).dropna()
+        row = {'P, first generation': record['P'], 'generation': g, 'lineages': len(x),
+               'virtuous at birth (%)': birth.sum() / n,
+               'virtuous at birth, lineages not ended (%)': birth.mean(), 'virtuous at birth ci95': mean_ci(birth)[1],
+               'virtuous at birth, lowest': birth.min(), 'virtuous at birth, highest': birth.max(),
+               'virtuous among the survivors, lineages not ended (%)': alive.mean(),
+               'sufficient at birth (%)': (100 * x['sufficient at birth'] / x['agents']).mean(),
+               'alive (%)': 100 * x['alive'].sum() / (n * record['n_agents']),
+               'inclusiveness': values.mean(), 'inclusiveness ci95': mean_ci(values)[1],
+               'inclusive lineages': int((values >= INCLUSIVE).sum()),
+               'lineages without virtuous': int((birth < 0.5).sum())}
+        others = x[[c for c in x if c.startswith('alive ') and c[6:] != ' / '.join(record['virtuous'])]].sum()
+        for k, (c, v) in enumerate(others.sort_values(ascending=False).head(2).items(), 1):
+            row[f'other character {k}'], row[f'other character {k} (%)'] = c[6:], 100 * v / max(1, x['alive'].sum())
+        rows.append(row)
+    return rows
+
+
 def summary_row(d, t):
     x = at_turn(d, t)
     running = d[d['turn'] == t]
@@ -296,17 +396,22 @@ def summary_row(d, t):
 def analyze(results, out_file, turns):
     """Tables from everything that is saved."""
     os.makedirs(os.path.dirname(out_file), exist_ok=True)
-    sheets, traits = {part: [] for part in PARTS}, []
+    sheets, traits, selection = {part: [] for part in PARTS}, [], []
     for part in PARTS:
         for f in sorted(glob.glob(os.path.join(results, part, '**', 'study.json'), recursive=True)):
             with open(f, encoding='utf-8') as h:
                 record = json.load(h)
             d = load(os.path.dirname(f))
+            if part == 'generations':
+                sheets[part] += generations_rows(record, d)
+                continue
             key = {'scenario': record['scenario'], 'agents': record['n_agents'], 'P (virtuous at birth)': record['P']}
             if part in CANDIDATE_PARTS:
                 key = {**dict(zip(('seller', 'buyer', 'consumption'), record['virtuous'])), **key}
             rows = [{**key, **summary_row(d, t)} for t in turns]
             sheets[part] += rows
+            if part in CANDIDATE_PARTS:
+                selection += selection_rows({'others': part, **key}, d)
             if part == 'scenarios' and record['scenario'] == 'base':
                 sheets['agents'] += rows
                 for role, names in (('seller', SELLERS), ('buyer', BUYERS), ('consumption', CONSUMPTIONS)):
@@ -329,7 +434,7 @@ def analyze(results, out_file, turns):
     if len(candidates):
         candidates = candidates.sort_values(['others', 'lowest inclusive share (%)', 'average inclusiveness'], ascending=[True, True, False])
     with pd.ExcelWriter(out_file, engine='openpyxl') as w:
-        for sheet, rows in [('candidates', candidates), *sheets.items(), ('traits', traits)]:
+        for sheet, rows in [('candidates', candidates), *sheets.items(), ('traits', traits), ('selection', selection)]:
             pd.DataFrame(rows).to_excel(w, sheet_name=sheet, index=False)
     print(f'tables in {out_file}')
 
@@ -351,12 +456,13 @@ def main():
     if a.test:
         results, turns, n_repetitions, n_turns = results + '_test', [5, 10, 20, 29], 2, 30
         out_file = os.path.join(results, 'hybrid_study.xlsx')
-    N_TURNS[0] = n_turns
+    N_TURNS[0], OUT_FILE[0] = n_turns, out_file
     for part in [x for x in PARTS if x in a.only and not a.analyze]:
         todo = [(x, s, 300 if a.test else n, p, v, o) for x, s, n, p, v, o in economies(table, [part])
                 if not (a.test and part == 'agents' and n != AGENTS[0])]
         print(f'part {part}', flush=True)
-        run(table, todo, results, a.force, n_repetitions, n_turns, a.processes)
+        run(table, todo, results, a.force, n_repetitions, n_turns, a.processes,
+            *([2 if a.test else GENERATIONS] if part == 'generations' else []))
         if part in CANDIDATE_PARTS:
             refine(table, part, results, todo[0][2], n_repetitions, n_turns, a.processes)
         analyze(results, out_file, turns)

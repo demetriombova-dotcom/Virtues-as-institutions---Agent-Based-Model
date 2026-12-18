@@ -1,12 +1,12 @@
 scenario;sufficient characters;virtuous character, t500;best character not sufficient in the baseline, t500;no longer sufficient;newly sufficient;no longer vices;new vices;hybrid, t25;hybrid, t50;hybrid, t100;hybrid, t500
 Baseline;12;99.8;89.555;;;;;46.793333;20.156667;4.77;0.218333
 Minimum productivity 5;10;99.43;80.34;"zero-markup / lowest-consumption / merit-modus; zero-markup / parsimonious / merit-modus";;;;42.681667;17.580833;4.236667;0.2125
-Minimum productivity 20;13;99.895;97.7;;zero-markup / parsimonious / prudence;prudence;;51.329167;24.904167;6.194167;0.214167
+Minimum productivity 20;13;99.895;97.7;;zero-markup / parsimonious / precaution;precaution;;51.329167;24.904167;6.194167;0.214167
 Maximum productivity 25;12;100.0;91.05;;;;;38.0225;13.383333;2.510833;0.115833
 Maximum productivity 100;12;99.35;91.11;;;;;54.393333;28.494167;8.255;0.3
 μ* = 0.025;12;99.8;89.555;;;;;48.711667;23.1175;7.725833;0.3475
 μ* = 0.1;12;99.8;89.555;;;;;42.138333;14.2125;2.461667;0.180833
-a = 0.125;13;99.935;95.095;;zero-markup / parsimonious / prudence;prudence;;57.251667;30.651667;9.1175;0.265
+a = 0.125;13;99.935;95.095;;zero-markup / parsimonious / precaution;precaution;;57.251667;30.651667;9.1175;0.265
 a = 0.5;12;99.51;78.45;;;;;36.026667;12.695833;2.704167;0.155
 Subsistence 10;12;99.75;82.96;;;;;40.8275;15.2575;3.151667;0.156667
 Adequate standard 60%;12;99.26;89.525;;;;;45.483333;19.556667;4.6475;0.219167

@@ -20,7 +20,7 @@ reserved_cores = 2   # cores left free in addition to those already busy when a 
 # ------------- rules
 seller_modalities = ['zero-markup', 'merit-vindication', 'gain-seeker', 'sell-seeker']
 buyer_modalities = ['parsimonious', 'merit-praemium',  'lowest-income', 'lowest-consumption']
-consumption_modalities = ['prudence', 'temperance', 'equality', 'merit-modus']
+consumption_modalities = ['precaution', 'temperance', 'equality', 'merit-modus']
 
 
 # ---------------------------------------------------------------

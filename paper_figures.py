@@ -9,6 +9,8 @@ Output in Results/paper/:
   figure2_candidates.png              hybrid economies: inclusiveness at turn 500 with each sufficient character, by share of the
                                       agents born with it, against all the other characters
   figure3_survival.png                survival of the agents born with each sufficient character and of the others, average of the 500 turns
+  figure4_selection.png               the virtuous character: share of the agents who hold it among the survivors, share born with it
+                                      and inclusiveness over the generations
   figureA1_candidates_control.png     as Figure 2, against the characters that are not sufficient
 """
 from pathlib import Path
@@ -21,7 +23,7 @@ import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 
 import paths
-from paper_tables import HYBRID, ROLES, SUFFICIENT, best_candidate, economies_by_turn
+from paper_tables import HYBRID, KEYS as ROLE_NAMES, ROLES, SUFFICIENT, best_candidate, economies_by_turn
 
 OUT = Path(paths.PAPER)
 SHADES = LinearSegmentedColormap.from_list("inclusiveness", ["#eaf2fb", "#b7d3f0", "#6da7e0", "#2a6fb8", "#0b2f5e"])
@@ -182,12 +184,79 @@ def survival_of_candidates(others, file):
     plt.close(fig)
 
 
+def selection_and_generations(file):
+    """The virtuous character. Within one generation: share of the agents who hold it at birth and among the agents alive (a) at turns
+    100 and 500, over the whole range of P, and (b) at turn 500 from P = 50%; only the values that meet the reporting condition. Over
+    generations, when the shares of the characters among the survivors of a generation are the starting shares of the next one: (c) share
+    born with it and (d) inclusiveness. In (c) and (d) the lines are darker the higher the share in the first generation."""
+    book = pd.read_excel(HYBRID, sheet_name=["candidates", "selection", "generations"])
+    first = book["candidates"][book["candidates"]["others"] == "all"].iloc[0]
+    needed = first["lowest inclusive share (%)"]
+    d = book["selection"]
+    d = d[(d["others"] == "all") & (d[ROLE_NAMES] == list(first[ROLE_NAMES])).all(axis=1) & d["reported"]].sort_values(P)
+    g = book["generations"]
+    starts = sorted(g["P, first generation"].unique())
+    shades = dict(zip(starts, LinearSegmentedColormap.from_list("start", ["#8fbbe6", "#2a6fb8", "#0b2f5e"])(np.linspace(0, 1, len(starts)))))
+    turn_color = {100: "#8fbbe6", 500: "#2a6fb8"}
+    fig = plt.figure(figsize=(6.5, 5.6))
+    width, height, left = 0.37, 0.335, (0.085, 0.575)
+    a, b = (fig.add_axes([x, 0.6, width, height]) for x in left)
+    c, e = (fig.add_axes([x, 0.075, width, height]) for x in left)
+    titles = ("(a) One generation, every share", "(b) One generation, from 50%", "(c) Virtuous, by generation",
+              "(d) Inclusiveness, by generation")
+    for ax, title in zip((a, b, c, e), titles):
+        small_axes(ax, True, True)
+        ax.set_title(title, fontsize=7.6, fontweight="bold", loc="left", pad=4)
+    for ax, turns in ((a, (100, 500)), (b, (500,))):
+        ax.plot([0, 100], [0, 100], color=GREY, lw=0.7)
+        for turn in turns:
+            x_ = d[d["turn"] == turn]
+            ax.plot(100 * x_[P], x_["virtuous among the living (%)"], "-o", color=turn_color[turn], lw=1.4, ms=3, mec="white", mew=0.35,
+                    clip_on=False, zorder=3)
+        ax.set_xlabel("Share born virtuous (%)", fontsize=6.8, labelpad=2)
+        ax.set_ylabel("Virtuous among the survivors (%)", fontsize=6.8, labelpad=2)
+    a.text(44, 13, "Turn 100", fontsize=6.8, color=INK, va="center")
+    a.text(56.5, 80, "Turn 500", fontsize=6.8, color=INK, ha="right", va="center")
+    a.text(3, 97, "Selection in favor\nof the virtuous", fontsize=6.4, color=GREY, va="top", linespacing=1.1)
+    a.text(97, 3, "Selection against\nthe virtuous", fontsize=6.4, color=GREY, ha="right", va="bottom", linespacing=1.1)
+    b.set_xlim(45, 100)
+    b.set_ylim(45, 100)
+    b.set_xticks(range(50, 101, 10))
+    b.set_yticks(range(50, 101, 10))
+    b.text(73, 77, "Turn 500", fontsize=6.8, color=INK, va="center")
+    b.text(62.5, 61.5, "no selection", fontsize=6.6, color=GREY, va="top")
+    for ax, column, level in ((b, None, needed), (c, "virtuous at birth (%)", needed), (e, "inclusiveness", SUFFICIENT)):
+        ax.axhline(level, color=MARK, lw=0.8, ls=(0, (4, 3)), zorder=1)
+        if column is None:
+            continue
+        for p in starts:
+            x = g[g["P, first generation"] == p]
+            ax.plot(x["generation"], x[column], "-o", color=shades[p], lw=1.3, ms=2.8, mec="white", mew=0.3, clip_on=False, zorder=3,
+                    label=f"{100 * p:.0f}")
+        ax.set_xlim(1, g["generation"].max())
+        ax.set_xticks(range(1, g["generation"].max() + 1))
+        ax.set_xlabel("Generation", fontsize=6.8, labelpad=2)
+    b.text(101.5, needed, f"{needed:.0f}%", fontsize=6.6, color=MARK, va="center")
+    for ax, level in ((c, needed), (e, SUFFICIENT)):         # beside the axes, clear of the last points
+        ax.text(g["generation"].max() + 0.3, level, f"{level:.0f}%", fontsize=6.6, color=MARK, va="center")
+    c.set_ylabel("Share born virtuous (%)", fontsize=6.8, labelpad=2)
+    e.set_ylabel("Inclusiveness at turn 500 (%)", fontsize=6.8, labelpad=2)
+    handles, labels = c.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="center right", ncol=len(starts), fontsize=6.8, frameon=False, bbox_to_anchor=(0.955, 0.468),
+               handlelength=1.3, columnspacing=0.9, handletextpad=0.35)
+    fig.text(0.485, 0.468, "Born virtuous in the first generation (%):", fontsize=6.8, ha="right", va="center")
+    fig.savefig(OUT / file, dpi=400)
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     plt.rcParams["font.family"] = ["Arial", "DejaVu Sans"]
     homogeneous_economies(economies_by_turn())
     candidates_by_probability("all", "figure2_candidates.png")
     survival_of_candidates("all", "figure3_survival.png")
+    if len(pd.read_excel(HYBRID, sheet_name="generations")):
+        selection_and_generations("figure4_selection.png")
     if len(pd.read_excel(HYBRID, sheet_name="insufficient")):
         candidates_by_probability("insufficient", "figureA1_candidates_control.png")
     print(f"figures in {OUT}")

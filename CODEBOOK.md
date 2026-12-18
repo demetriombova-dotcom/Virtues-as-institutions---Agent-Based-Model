@@ -68,7 +68,7 @@ Scenarios: `base`; `k_min_5`, `k_min_20`, `k_max_25`, `k_max_100` (productivity)
 | `lowest-income` | Lowest-income | Buyer |
 | `lowest-consumption` | Lowest-consumption | Buyer |
 | `merit-praemium` | Merit-praemium | Buyer |
-| `prudence` | Prudence | Consumption |
+| `precaution` | Precaution | Consumption |
 | `temperance` | Temperance | Consumption |
 | `equality` | Equality | Consumption |
 | `merit-modus` | Merit-modus | Consumption |
@@ -91,11 +91,11 @@ Buyer rules: of the two candidate sellers, the one with the lowest price (`parsi
 (`merit-praemium`).
 
 Consumption rules. Each rule has a target T. Usual consumption is m = max(m₀, mₑ + a (T − mₑ)), where mₑ is what the agent actually
-consumed in the previous turn. Nobody buys more than its target (the prudent has no limit).
+consumed in the previous turn. Nobody buys more than its target (a precautionary agent has no limit).
 
 | Rule | Target T (at least m₀) |
 |---|---|
-| `prudence` | quantity obtained in exchange in the turn |
+| `precaution` | quantity obtained in exchange in the turn |
 | `temperance` | adequate living standard m* |
 | `equality` | mean productivity of the living agents + ε |
 | `merit-modus` | own productivity K + ε |
@@ -220,7 +220,8 @@ rule is the code of section 3.
 
 The candidates are the sufficient characters of `Results/summaries/characters.csv`; the parts are described in the README. Settings at the
 top of the script: `SHARES` (values of P, the probability of being born with the candidate character), `INCLUSIVE` (95%), `AGENTS`, `TURNS` (499 is turn 500 in the paper), `TYPE_SEED`
-(seed of the draws of the characters), `MIN_REPETITIONS`, `MIN_AGENTS` (reporting condition). All the other parameters
+(seed of the draws of the characters), `MIN_REPETITIONS`, `MIN_AGENTS` (reporting condition), `SELECTION_TURNS` (turns of the sheet `selection`), `GENERATIONS` and
+`FIRST_SHARES` (part `generations`). All the other parameters
 are those of `scenarios.xlsx`.
 
 `Results/simulations/hybrid_study/<part>/[<candidate>/]<scenario>_n<agents>_P<100 P>/study.json` records the settings and the end time; `runs.csv`
@@ -236,6 +237,10 @@ has one row per repetition and turn:
 | `mean productivity` | Mean productivity of the agents alive |
 | `alive <rule>` | Agents alive that hold the rule |
 | `virtuous alive <rule>` | The same among the candidates (part `mixed` only) |
+
+In the part `generations`, `runs.csv` has one row per repetition and generation, with the state of the economy at its last turn:
+`generation` (from 1), `last turn`, the columns above from `agents` to `included`, and `alive <seller> / <buyer> / <consumption>`, the agents
+alive with each of the 64 characters: their shares are the starting shares of the next generation.
 
 `Results/summaries/hybrid_study.xlsx`. The sheet `candidates` has one row per candidate and
 type of the other agents (`others`: `all` or `insufficient`), from the lowest to the highest `lowest inclusive share (%)`: the lowest share P from
@@ -255,6 +260,29 @@ each of them. The sheets `all`, `insufficient`, `mixed`, `scenarios` and `agents
 
 A repetition that stopped keeps its last values. The sheet `traits` has one row per rule: share (%) of the agents alive
 that hold it, at birth and at each turn, when all the characters are equally likely (P = 1/64).
+
+Sheet `selection` (parts `all` and `insufficient`): does the share of the agents who hold the candidate character grow as the others exit? One
+row per economy and turn.
+
+| Column | Meaning |
+|---|---|
+| `others`, `seller`, `buyer`, `consumption`, `scenario`, `agents`, `P (virtuous at birth)`, `turn`, `reported` | As above |
+| `virtuous among the living (%)`, `ci95` | Agents who hold the candidate character, % of the agents alive: mean over the repetitions and half-width of its 95% confidence interval |
+| `all the repetitions together (%)` | The same, on the agents alive in all the repetitions |
+| `alive (%)`, `inclusiveness` | % of initial agents |
+
+Sheet `generations`: one row per share in the first generation and generation.
+
+| Column | Meaning |
+|---|---|
+| `P, first generation`, `generation` | Probability of the virtuous character in the first generation; generation, from 1 |
+| `lineages` | Repetitions that reach the generation (a lineage ends if fewer than 30 agents survive) |
+| `virtuous at birth (%)` | Agents born with the virtuous character, mean over all the repetitions: a lineage that has ended counts as 0 |
+| `virtuous at birth, lineages not ended (%)`, its `ci95`, `lowest` and `highest` | The same over the lineages that have not ended: mean, half-width of the 95% confidence interval and range |
+| `virtuous among the survivors, lineages not ended (%)`, `sufficient at birth (%)` | Virtuous among the agents alive at turn 500; agents born with any sufficient character |
+| `alive (%)`, `inclusiveness`, `inclusiveness ci95` | % of the agents born in the generation, over all the repetitions: a lineage that has ended counts as 0 |
+| `inclusive lineages`, `lineages without virtuous` | Repetitions in which at least 95% of the agents are included at turn 500; lineages not ended in which the virtuous have disappeared (less than 0.5% at birth) |
+| `other character 1`, `other character 2` and their `(%)` | The two most common characters, after the virtuous one, among the survivors, and their share of the survivors |
 
 ## 10. Tables of the paper (`paper_tables.py`)
 

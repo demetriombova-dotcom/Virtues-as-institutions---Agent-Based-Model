@@ -76,7 +76,7 @@ def rule_name(code):
 
 
 def combination_label(combination, sep=' & '):
-    """'parsimonious & zero-markup & prudence' -> 'Parsimonious, Zero-markup, Prudence'."""
+    """'parsimonious & zero-markup & precaution' -> 'Parsimonious, Zero-markup, Precaution'."""
     return ', '.join(rule_name(part) for part in str(combination).split(sep))
 
 

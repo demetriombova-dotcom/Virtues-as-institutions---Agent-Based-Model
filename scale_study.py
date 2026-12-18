@@ -9,7 +9,7 @@ Scale study: do the results depend on the number of agents?
 The study takes the column 'base' of scenarios.xlsx and changes only the number of agents, the number of turns and
 the number of repetitions. Homogeneous economies only (for the hybrid economy see hybrid_study.py):
   - --homogeneous agents (default 100 200 300 500 800) on 16 combinations: the four seller rules (zero-markup,
-    sell-seeker, merit-vindication, gain-seeker) with the four consumption rules (prudence, temperance, equality,
+    sell-seeker, merit-vindication, gain-seeker) with the four consumption rules (precaution, temperance, equality,
     merit-modus) and parsimonious buyers.
 The grid grows with the number of agents as in every scenario (grid_agents_per_row).
 
@@ -59,7 +59,7 @@ STYLE = {'zero-markup': ('#1b5e20', 'o'), 'sell-seeker': ('#66bb6a', 's'), 'meri
 def homogeneous_combinations():
     sellers = [code for code, _ in SELLERS]
     return [(s, 'parsimonious', c) for s, c in
-            itertools.product(sellers, ('prudence', 'temperance', 'equality', 'merit-modus'))]
+            itertools.product(sellers, ('precaution', 'temperance', 'equality', 'merit-modus'))]
 
 
 def write_table(homogeneous, n_turns, n_repetitions):

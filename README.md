@@ -9,9 +9,10 @@ computation time the nearest sellers are searched along one, the row-by-row orde
 below subsistence exits the market. An agent is *included* when it is alive and, after purchases, holds at least an
 adequate living standard (half of the median productivity). Agents differ in productivity and in their *character*: a seller
 rule (pricing), a buyer rule (choice between the two candidate sellers) and a consumption rule (how much is enough:
-prudence, temperance, equality, merit-modus), which limits both purchases and consumption.
+precaution, temperance, equality, merit-modus), which limits both purchases and consumption.
 Homogeneous economies (`simulation.py`) give all agents the same character. Hybrid economies (`hybrid_study.py`) mix
-characters: each agent is born with a given character with probability P, and with another one otherwise.
+characters: each agent is born with a given character with probability P, and with another one otherwise. They can also be followed
+over generations, each of which inherits the characters of the agents who survived in the previous one.
 
 Variables, parameters and output files are described in [CODEBOOK.md](CODEBOOK.md).
 
@@ -44,10 +45,10 @@ Needed for the paper:
 | `paths.py` | The folders of `Results/` |
 | `simulation.py` | The model. Runs the 64 homogeneous economies of one scenario in parallel |
 | `run_scenarios.py` | Runs the scenarios marked `do = TRUE` |
-| `hybrid_study.py` | Hybrid economies: every sufficient character among other characters, by share of the agents who hold it |
+| `hybrid_study.py` | Hybrid economies: every sufficient character among other characters, by share of the agents who hold it; selection within one economy and over generations |
 | `scale_study.py` | The baseline with different numbers of agents |
 | `paper_tables.py` | Tables of the paper (2, 3, A.1, A.2 and A.3) and summaries, from the saved results |
-| `paper_figures.py` | Figures of the paper (1, 2, 3 and A.1), from the saved results |
+| `paper_figures.py` | Figures of the paper (1, 2, 3, 4 and A.1), from the saved results |
 | `tools.py` | Aggregation of the result files and the inequality index of Bova (1 − O_rs) |
 
 Optional, to explore the results:
@@ -89,8 +90,10 @@ Results/
 | Figure 1 | `Results/paper/figure1_homogeneous_economies.png` |
 | Figure 2 | `Results/paper/figure2_candidates.png` |
 | Figure 3 | `Results/paper/figure3_survival.png` |
+| Figure 4 | `Results/paper/figure4_selection.png` |
 | Figure A.1 | `Results/paper/figureA1_candidates_control.png` |
 | Values of Figures 2, 3 and A.1 | `Results/summaries/hybrid_study.xlsx`, sheets `candidates`, `all` and `insufficient` |
+| Values of Figure 4 | `Results/summaries/hybrid_study.xlsx`, sheets `selection` and `generations` |
 | Correlations between inclusiveness and productivity | `Results/summaries/correlations.csv` |
 
 ## Reproducing the paper
@@ -104,7 +107,7 @@ It runs, in this order:
 1. `run_scenarios.py --no-figures`: the 13 scenarios of `scenarios.xlsx`, all with `do = TRUE`. Each one took between 30
    and 50 minutes on a desktop computer with 16 threads, about 9 hours in total.
 2. `paper_tables.py`: `characters.csv`, from which `hybrid_study.py` reads the sufficient characters.
-3. `hybrid_study.py`: the hybrid economies (about three hours).
+3. `hybrid_study.py`: the hybrid economies (about four hours).
 4. `scale_study.py`: the number of agents (about 10 minutes).
 5. `paper_tables.py` and `paper_figures.py`: all the tables and the figures. The tables are written over those of the
    repository, so `git diff` shows whether the numbers are the same.
@@ -216,10 +219,17 @@ equally likely.
 | `mixed` | all the candidates together | the characters that are not sufficient | `SHARES` | `base`, 3,000 |
 | `scenarios` | all the 64 characters equally likely | | 1/64 | every scenario, 3,000 |
 | `agents` | all the 64 characters equally likely | | 1/64 | `base`, 500, 1,000 and 2,000 |
+| `generations` | the virtuous character | in the first generation, all the other 63 characters | `FIRST_SHARES` | `base`, 3,000 |
 
 For each candidate of the first two parts other values of P are added by bisection, until the lowest share that keeps the
 economy inclusive (at least 95% of the agents at turn 500) is known to one percentage point: see the sheet `candidates` of
 `hybrid_study.xlsx`.
+
+The part `generations` repeats the economy `GENERATIONS` times. The first generation is the economy of the part `all`. At the end of
+each generation the shares of the characters among the survivors become the starting shares of the next one (each new agent takes the
+character of a survivor drawn at random), and everything else starts again: the same number of agents, new productivities, the usual
+initial money and stocks. The shares of the characters change only because of selection: there is no imitation, learning or mutation. Each repetition is a lineage of its own, which ends if
+fewer than 30 agents survive. It needs the sheet `candidates`, from which it reads the virtuous character.
 
 The assumption that all the other characters are equally likely is a choice, not a calibration: to change it, change
 `draw_characters`.
